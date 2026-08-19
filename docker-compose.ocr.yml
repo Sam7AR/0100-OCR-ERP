@@ -1,0 +1,16 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.ocr
+    image: erp0100-ocr:dev
+    container_name: erp0100-ocr
+    working_dir: /app
+    env_file:
+      - .env
+    volumes:
+      - .:/app
+      - /app/.venv
+    stdin_open: true
+    tty: true
+    command: bash

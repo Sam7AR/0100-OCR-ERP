@@ -1,0 +1,21 @@
+.env
+.env.*
+!.env.example
+
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+data/
+storage/
+uploads/
+facturas/
+ejemplos_facturas/
+backend/src/generated/prisma/
+*.sqlite
+*.sqlite3
+*.db
+
+WhatsApp Image*
