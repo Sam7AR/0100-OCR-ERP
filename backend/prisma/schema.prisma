@@ -1,0 +1,22 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Factura {
+  id              Int     @id @default(autoincrement())
+  archivoOriginal String  @map("archivo_original")
+  status          String
+  proveedor       String?
+  rif             String?
+  numeroFactura   String? @map("numero_factura")
+  fecha           String?
+  jsonData        String  @map("json_data")
+  createdAt       String  @map("created_at")
+
+  @@map("facturas")
+}
