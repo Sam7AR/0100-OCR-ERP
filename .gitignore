@@ -12,6 +12,7 @@ data/
 storage/
 uploads/
 facturas/
+!backend/src/facturas/
 ejemplos_facturas/
 backend/src/generated/prisma/
 *.sqlite

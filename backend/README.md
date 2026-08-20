@@ -31,6 +31,23 @@
 $ npm install
 ```
 
+## Base de datos (SQLite + Prisma)
+
+El backend usa SQLite a través del cliente Prisma. La conexión se configura en
+`src/prisma/prisma.service.ts` (provider global de NestJS) y el esquema vive en
+`prisma/schema.prisma`.
+
+Antes de arrancar por primera vez (o tras cambiar el schema):
+
+```bash
+$ npm run prisma:generate   # genera el cliente tipado en src/generated/prisma
+$ npx prisma db push        # crea/actualiza la tabla `facturas` en el archivo SQLite
+```
+
+La ruta por defecto es `file:../../data/facturas.sqlite`, resuelta desde la
+carpeta `backend/`. Cópiala o sobrescríbela con `DATABASE_URL` en un `.env`
+(ver `.env.example`).
+
 ## Compile and run the project
 
 ```bash
