@@ -24,13 +24,15 @@ function InvoiceImageViewer({ src, fileName }: InvoiceImageViewerProps) {
   const [dragging, setDragging] = useState(false)
   const [localSrc, setLocalSrc] = useState<string | null>(null)
   const [dragOver, setDragOver] = useState(false)
+  const [error, setError] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
   const dragStart = useRef({ x: 0, y: 0 })
   const panStart = useRef({ x: 0, y: 0 })
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const imageSrc = localSrc ?? src
+  const effectiveSrc = localSrc ?? src
   const displayName = fileName ?? 'Archivo no especificado'
+  const isPdf = !localSrc && (fileName ?? '').toLowerCase().endsWith('.pdf')
 
   useEffect(() => {
     const el = containerRef.current
@@ -57,6 +59,7 @@ function InvoiceImageViewer({ src, fileName }: InvoiceImageViewerProps) {
   const loadFile = (file: File) => {
     if (!file.type.startsWith('image/')) return
     setLocalSrc(URL.createObjectURL(file))
+    setError(false)
   }
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -75,6 +78,8 @@ function InvoiceImageViewer({ src, fileName }: InvoiceImageViewerProps) {
   }
 
   const endDrag = () => setDragging(false)
+
+  const showEmpty = !effectiveSrc || error
 
   return (
     <div className="invoice-viewer">
@@ -121,21 +126,31 @@ function InvoiceImageViewer({ src, fileName }: InvoiceImageViewerProps) {
           if (file) loadFile(file)
         }}
         style={{
-          cursor: imageSrc
-            ? dragging
+          cursor: showEmpty
+            ? 'default'
+            : dragging
               ? 'grabbing'
               : zoom > 1
                 ? 'grab'
-                : 'default'
-            : 'default',
+                : 'default',
         }}
       >
-        {imageSrc ? (
+        {!showEmpty && isPdf ? (
+          <iframe
+            className="invoice-viewer-frame"
+            src={effectiveSrc}
+            title={displayName}
+            style={{
+              transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+            }}
+          />
+        ) : !showEmpty ? (
           <img
             className="invoice-viewer-img"
-            src={imageSrc}
+            src={effectiveSrc}
             alt={displayName}
             draggable={false}
+            onError={() => setError(true)}
             style={{
               transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
             }}
@@ -151,8 +166,8 @@ function InvoiceImageViewer({ src, fileName }: InvoiceImageViewerProps) {
             </svg>
             <p className="invoice-viewer-empty-title">Imagen no disponible</p>
             <p className="invoice-viewer-empty-desc">
-              El backend aún no sirve los archivos. Suelta una imagen aquí para
-              previsualizarla.
+              No se pudo previsualizar el archivo. Suelta una imagen aquí para
+              verla.
             </p>
             <button
               type="button"

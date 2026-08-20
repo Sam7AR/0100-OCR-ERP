@@ -51,10 +51,18 @@
 
 .upload-message {
   font-size: 13px;
-  color: var(--status-unfinished);
-  background: var(--status-unfinished-soft);
   padding: 10px 14px;
   border-radius: 10px;
+}
+
+.upload-message-ok {
+  color: var(--status-resolved);
+  background: var(--status-resolved-soft);
+}
+
+.upload-message-error {
+  color: #fb7185;
+  background: rgba(251, 113, 133, 0.14);
 }
 
 .upload-recent {

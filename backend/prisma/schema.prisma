@@ -11,6 +11,7 @@ datasource db {
 model Factura {
   id              Int     @id @default(autoincrement())
   archivoOriginal String  @map("archivo_original")
+  archivoPath     String? @map("archivo_path")
   status          String
   proveedor       String?
   rif             String?

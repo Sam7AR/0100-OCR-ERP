@@ -1,4 +1,8 @@
-import type { Factura, FacturaInput } from '../services/facturas'
+import {
+  getArchivoUrl,
+  type Factura,
+  type FacturaInput,
+} from '../services/facturas'
 import FacturaForm from './FacturaForm'
 import InvoiceImageViewer from './InvoiceImageViewer'
 import './FacturaEditor.css'
@@ -44,7 +48,11 @@ function FacturaEditor({
           />
         </aside>
         <div className="factura-editor-viewer">
-          <InvoiceImageViewer fileName={factura.archivoOriginal} />
+          <InvoiceImageViewer
+            key={factura.id}
+            src={factura.archivoPath ? getArchivoUrl(factura.id) : undefined}
+            fileName={factura.archivoOriginal}
+          />
         </div>
       </div>
     </section>

@@ -1,5 +1,9 @@
-import { useEffect, useState } from 'react'
-import { fetchFacturas, type Factura } from '../services/facturas'
+import { useCallback, useEffect, useState } from 'react'
+import {
+  fetchFacturas,
+  uploadFacturas,
+  type Factura,
+} from '../services/facturas'
 import { formatSize } from '../utils/format'
 import FileDropzone from '../components/FileDropzone'
 import FacturasTable from '../components/FacturasTable'
@@ -9,32 +13,44 @@ import './UploadInvoices.css'
 function UploadInvoices() {
   const [files, setFiles] = useState<File[]>([])
   const [message, setMessage] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [uploading, setUploading] = useState(false)
   const [recent, setRecent] = useState<Factura[]>([])
   const [loadingRecent, setLoadingRecent] = useState(true)
 
-  useEffect(() => {
-    let active = true
+  const loadRecent = useCallback(() => {
+    setLoadingRecent(true)
     fetchFacturas()
-      .then((all) => {
-        if (active) setRecent(all)
-      })
+      .then((all) => setRecent(all))
       .catch(() => {
         /* el listado es informativo; no bloquea la subida */
       })
-      .finally(() => {
-        if (active) setLoadingRecent(false)
-      })
-    return () => {
-      active = false
-    }
+      .finally(() => setLoadingRecent(false))
   }, [])
+
+  useEffect(() => {
+    // Carga inicial del listado (sincronización con el backend).
+    // oxlint-disable-next-line react/set-state-in-effect
+    loadRecent()
+  }, [loadRecent])
 
   const totalSize = files.reduce((acc, f) => acc + f.size, 0)
 
-  const handleSubmit = () => {
-    setMessage(
-      'La subida de archivos y el procesamiento OCR estarán disponibles cuando el backend lo implemente.',
-    )
+  const handleSubmit = async () => {
+    if (files.length === 0) return
+    setUploading(true)
+    setError(null)
+    setMessage(null)
+    try {
+      const created = await uploadFacturas(files)
+      setFiles([])
+      setMessage(`${created.length} factura${created.length === 1 ? '' : 's'} subida${created.length === 1 ? '' : 's'}.`)
+      loadRecent()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error al subir las facturas')
+    } finally {
+      setUploading(false)
+    }
   }
 
   return (
@@ -60,12 +76,13 @@ function UploadInvoices() {
         <button
           type="button"
           className="upload-submit"
-          disabled={files.length === 0}
+          disabled={files.length === 0 || uploading}
           onClick={handleSubmit}
         >
-          Subir facturas
+          {uploading ? 'Subiendo…' : 'Subir facturas'}
         </button>
-        {message && <p className="upload-message">{message}</p>}
+        {message && <p className="upload-message upload-message-ok">{message}</p>}
+        {error && <p className="upload-message upload-message-error">{error}</p>}
       </div>
 
       <div className="upload-recent">
@@ -85,3 +102,4 @@ function UploadInvoices() {
 }
 
 export default UploadInvoices
+

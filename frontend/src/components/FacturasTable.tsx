@@ -10,6 +10,7 @@ interface FacturasTableProps {
 }
 
 const STATUS_META: Record<string, { label: string; className: string }> = {
+  pending: { label: 'Pendiente', className: 'status-pending' },
   unresolved: { label: 'No resuelta', className: 'status-unresolved' },
   unfinished: { label: 'Sin terminar', className: 'status-unfinished' },
   resolved: { label: 'Resuelta', className: 'status-resolved' },

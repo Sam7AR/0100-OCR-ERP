@@ -10,6 +10,10 @@ export class CreateFacturaDto {
   @IsNotEmpty()
   archivoOriginal: string;
 
+  @IsOptional()
+  @IsString()
+  archivoPath?: string;
+
   @IsString()
   @IsNotEmpty()
   status: string;

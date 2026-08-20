@@ -89,6 +89,12 @@
     background: var(--status-resolved-soft);
   }
 
+  &.status-pending {
+    color: var(--text-dim);
+    background: var(--bg-elev-2);
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+
   &.status-unknown {
     color: var(--text-dim);
     background: var(--bg-elev-2);
