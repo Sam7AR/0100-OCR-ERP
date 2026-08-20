@@ -1,17 +1,19 @@
-import { Link } from 'react-router-dom'
+import BucketView from '../components/BucketView'
+import PageHeader from '../components/PageHeader'
 import './UnresolvedInvoices.css'
 
 function UnresolvedInvoices() {
   return (
-    <section className="placeholder">
-      <h1 className="placeholder-title">Facturas no resueltas</h1>
-      <p className="placeholder-text">
-        Este módulo está en desarrollo. Aquí verás las facturas cuyos campos el
-        OCR no pudo leer y que requieren captura manual.
-      </p>
-      <Link to="/" className="placeholder-back">
-        Volver al menú principal
-      </Link>
+    <section className="bucket-page">
+      <PageHeader
+        title="Facturas no resueltas"
+        subtitle="Facturas cuyos campos el OCR no pudo leer y requieren captura manual."
+      />
+      <BucketView
+        status="unresolved"
+        emptyTitle="No hay facturas no resueltas"
+        emptyDescription="Cuando el OCR no pueda leer algún campo, la factura aparecerá aquí."
+      />
     </section>
   )
 }

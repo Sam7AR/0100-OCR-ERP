@@ -1,0 +1,156 @@
+.file-dropzone {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.file-dropzone-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 48px 24px;
+  border: 2px dashed var(--border);
+  border-radius: 14px;
+  background: var(--bg-elev);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+
+  &:hover {
+    border-color: var(--accent-border);
+  }
+
+  &.is-dragover {
+    border-color: var(--accent-strong);
+    background: var(--accent-soft);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
+
+.file-dropzone-icon {
+  width: 40px;
+  height: 40px;
+  color: var(--accent-strong);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.file-dropzone-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.file-dropzone-desc {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.file-dropzone-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.file-dropzone-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-elev);
+}
+
+.file-dropzone-badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 28px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+
+  &.is-pdf {
+    color: #fb7185;
+    background: rgba(251, 113, 133, 0.14);
+  }
+
+  &.is-img {
+    color: var(--accent-strong);
+    background: var(--accent-soft);
+  }
+}
+
+.file-dropzone-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.file-dropzone-name {
+  font-size: 14px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.file-dropzone-size {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.file-dropzone-remove {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+
+  svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+
+  &:hover {
+    background: var(--bg-elev-2);
+    color: var(--text);
+  }
+}
+
+.file-dropzone-input {
+  display: none;
+}

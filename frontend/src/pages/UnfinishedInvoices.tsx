@@ -1,17 +1,19 @@
-import { Link } from 'react-router-dom'
+import BucketView from '../components/BucketView'
+import PageHeader from '../components/PageHeader'
 import './UnfinishedInvoices.css'
 
 function UnfinishedInvoices() {
   return (
-    <section className="placeholder">
-      <h1 className="placeholder-title">Facturas sin terminar</h1>
-      <p className="placeholder-text">
-        Este módulo está en desarrollo. Aquí verás las facturas que marcaste
-        para resolver más tarde.
-      </p>
-      <Link to="/" className="placeholder-back">
-        Volver al menú principal
-      </Link>
+    <section className="bucket-page">
+      <PageHeader
+        title="Facturas sin terminar"
+        subtitle="Facturas que marcaste para resolver más tarde y aún faltan por completar."
+      />
+      <BucketView
+        status="unfinished"
+        emptyTitle="No hay facturas sin terminar"
+        emptyDescription="Las facturas que marques para resolver más tarde aparecerán aquí."
+      />
     </section>
   )
 }

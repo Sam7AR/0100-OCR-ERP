@@ -1,0 +1,96 @@
+.factura-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.factura-form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.factura-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.factura-form-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.factura-form-missing {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--status-unresolved);
+  background: var(--status-unresolved-soft);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.factura-form-input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  transition: border-color 0.2s;
+
+  &:focus {
+    outline: none;
+    border-color: var(--accent-strong);
+  }
+
+  &.is-missing {
+    border-color: var(--status-unresolved);
+  }
+}
+
+.factura-form-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.factura-form-btn {
+  padding: 11px 16px;
+  border-radius: 10px;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    filter 0.2s,
+    opacity 0.2s;
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &:hover:not(:disabled) {
+    filter: brightness(1.15);
+  }
+}
+
+.factura-form-btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.factura-form-btn-secondary {
+  background: var(--bg-elev-2);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
