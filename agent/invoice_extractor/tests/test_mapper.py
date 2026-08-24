@@ -9,10 +9,13 @@ from agent.invoice_extractor.schemas import FieldResult, InvoiceExtraction, Invo
 def _result() -> InvoiceExtraction:
     return InvoiceExtraction(
         header=InvoiceHeader(
+            tipo_doc=FieldResult(value="factura", valid=True),
             proveedor=FieldResult(value="ELECTROCABLE BOLEITA C A", valid=True),
             rif=FieldResult(value="J-000704139", valid=True),
             numero_factura=FieldResult(value="046268", valid=True),
             fecha=FieldResult(value="2026-08-14", valid=True),
+            iva_total=FieldResult(value="10.794,96", normalized_value=10794.96, valid=True),
+            total_documento=FieldResult(value="78.263,46", normalized_value=78263.46, valid=True),
         ),
         renglones=[
             LineItem(
@@ -40,10 +43,15 @@ def test_clean_json_structure():
 def test_clean_json_factura_header():
     d = to_clean_json("factura_001.jpeg", _result())
     assert d["factura"] == {
+        "tipo_doc": "factura",
         "proveedor": "ELECTROCABLE BOLEITA C A",
         "rif": "J-000704139",
         "numero_factura": "046268",
+        "numero_documento": "",
+        "tipo_numero_documento": "",
         "fecha": "2026-08-14",
+        "iva_total": 10794.96,
+        "total_documento": 78263.46,
     }
 
 

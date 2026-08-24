@@ -29,10 +29,15 @@ def to_clean_json(archivo: str, result: InvoiceExtraction | None, error: str | N
     return {
         "archivo_original": archivo,
         "factura": {
+            "tipo_doc": result.header.tipo_doc.value,
             "proveedor": result.header.proveedor.value,
             "rif": result.header.rif.value,
             "numero_factura": result.header.numero_factura.value,
+            "numero_documento": result.header.numero_documento.value,
+            "tipo_numero_documento": result.header.tipo_numero_documento.value,
             "fecha": result.header.fecha.value,
+            "iva_total": result.header.iva_total.normalized_value,
+            "total_documento": result.header.total_documento.normalized_value,
         },
         "proyectos": {},
         "renglones": renglones,
@@ -43,10 +48,15 @@ def _failed_json(archivo: str, error: str | None) -> dict:
     return {
         "archivo_original": archivo,
         "factura": {
+            "tipo_doc": "",
             "proveedor": "",
             "rif": "",
             "numero_factura": "",
+            "numero_documento": "",
+            "tipo_numero_documento": "",
             "fecha": "",
+            "iva_total": None,
+            "total_documento": None,
         },
         "proyectos": {},
         "renglones": [],

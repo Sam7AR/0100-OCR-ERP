@@ -74,6 +74,21 @@ def test_validate_field_buyer_as_provider():
     assert "comprador" in fb
 
 
+def test_validate_tipo_doc_closed_values():
+    assert validate_field("tipo_doc", "factura") == (True, "")
+    assert validate_field("tipo_doc", "otro") == (True, "")
+    ok, msg = validate_field("tipo_doc", "presupuesto")
+    assert not ok
+    assert "factura" in msg and "otro" in msg
+
+
+def test_validate_iva_total_and_total():
+    assert validate_field("iva_total", "20,40") == (True, "")
+    assert validate_field("total_documento", "147,90") == (True, "")
+    ok, _ = validate_field("iva_total", "no es numero")
+    assert not ok
+
+
 def test_is_row_incomplete():
     complete = {
         "producto": {"value": "X"},

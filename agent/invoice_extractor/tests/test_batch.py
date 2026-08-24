@@ -3,8 +3,13 @@
 from __future__ import annotations
 
 import asyncio
+import os
 
-from agent.invoice_extractor.batch import process_invoices_batch
+from agent.invoice_extractor.batch import (
+    collect_files,
+    collect_images_from_directory,
+    process_invoices_batch,
+)
 from agent.invoice_extractor.schemas import InvoiceExtraction
 
 
@@ -71,3 +76,26 @@ def test_status_counts():
     assert report.success == 1
     assert report.incomplete == 1
     assert report.failed == 1
+
+
+def test_collect_images_from_directory(tmp_path):
+    for name in ("a.jpg", "b.PNG", "c.webp", "d.bmp"):
+        (tmp_path / name).write_bytes(b"x")
+    (tmp_path / "nota.pdf").write_bytes(b"%PDF")
+    (tmp_path / "datos.txt").write_bytes(b"x")
+    images, ignored = collect_images_from_directory(str(tmp_path))
+    assert sorted(os.path.basename(p) for p in images) == ["a.jpg", "b.PNG", "c.webp", "d.bmp"]
+    assert ignored == 2
+
+
+def test_collect_images_from_directory_empty(tmp_path):
+    images, ignored = collect_images_from_directory(str(tmp_path))
+    assert images == []
+    assert ignored == 0
+
+
+def test_collect_files_only_images(tmp_path):
+    (tmp_path / "f1.jpg").write_bytes(b"x")
+    (tmp_path / "f2.pdf").write_bytes(b"%PDF")
+    files = collect_files([str(tmp_path)])
+    assert [os.path.basename(p) for p in files] == ["f1.jpg"]

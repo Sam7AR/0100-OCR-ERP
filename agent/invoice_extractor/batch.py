@@ -15,21 +15,46 @@ from agent.invoice_extractor.models import MAX_EXTRACTION_CONCURRENCY
 from agent.invoice_extractor.schemas import InvoiceExtraction
 
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
-PDF_EXT = ".pdf"
 
 
 def collect_files(paths: list[str]) -> list[str]:
-    """Recolecta archivos de facturas a partir de archivos o carpetas."""
+    """Recolecta imagenes de facturas a partir de archivos o carpetas.
+
+    Solo se consideran imagenes con extension soportada; PDFs y otros
+    archivos no imagen se ignoran.
+    """
     files: list[str] = []
     for p in paths:
         if os.path.isdir(p):
             for name in sorted(os.listdir(p)):
-                ext = os.path.splitext(name)[1].lower()
-                if ext in IMAGE_EXTS or ext == PDF_EXT:
-                    files.append(os.path.join(p, name))
-        else:
+                full = os.path.join(p, name)
+                if os.path.isfile(full) and _is_image(name):
+                    files.append(full)
+        elif _is_image(p):
             files.append(p)
     return files
+
+
+def collect_images_from_directory(directory: str) -> tuple[list[str], int]:
+    """Recolecta las imagenes directas de un directorio y cuenta los ignorados.
+
+    Devuelve (imagenes, cantidad_de_archivos_no_imagen_ignorados).
+    """
+    images: list[str] = []
+    ignored = 0
+    for name in sorted(os.listdir(directory)):
+        full = os.path.join(directory, name)
+        if not os.path.isfile(full):
+            continue
+        if _is_image(name):
+            images.append(full)
+        else:
+            ignored += 1
+    return images, ignored
+
+
+def _is_image(name: str) -> bool:
+    return os.path.splitext(name)[1].lower() in IMAGE_EXTS
 
 
 class BatchResult(BaseModel):

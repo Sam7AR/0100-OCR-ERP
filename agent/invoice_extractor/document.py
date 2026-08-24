@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import base64
 import io
+import os
+import subprocess
 
 from PIL import Image, ImageOps
 
@@ -55,6 +57,47 @@ def _load_pdf(path: str) -> tuple[str, str, str]:
         raise ValueError(f"No se pudo extraer texto del PDF: {path}")
     # Una sola factura por ejecucion: texto de todas las paginas como contenido
     return "", "", text
+
+
+def pdf_has_text(path: str) -> bool:
+    """Indica si el PDF tiene texto extraible."""
+    from pypdf import PdfReader
+
+    reader = PdfReader(path)
+    return bool(_pdf_text(reader).strip())
+
+
+def rasterize_pdf_pages(path: str, output_dir: str, dpi: int = 150) -> list[str]:
+    """Convierte cada pagina de un PDF escaneado a JPG usando poppler/pdftoppm."""
+    os.makedirs(output_dir, exist_ok=True)
+    base = os.path.splitext(os.path.basename(path))[0].replace(" ", "_")
+    prefix = os.path.join(output_dir, base)
+    cmd = ["pdftoppm", "-jpeg", "-r", str(dpi), path, prefix]
+    try:
+        subprocess.run(cmd, check=True, capture_output=True, text=True)
+    except FileNotFoundError as exc:
+        raise RuntimeError("pdftoppm no esta instalado; no se puede rasterizar el PDF escaneado") from exc
+    except subprocess.CalledProcessError as exc:
+        detail = (exc.stderr or exc.stdout or "").strip()
+        raise RuntimeError(f"No se pudo rasterizar el PDF: {detail}") from exc
+
+    pages = [
+        os.path.join(output_dir, name)
+        for name in os.listdir(output_dir)
+        if name.startswith(f"{base}-") and name.lower().endswith(".jpg")
+    ]
+    pages.sort(key=_pdftoppm_page_number)
+    if not pages:
+        raise RuntimeError(f"pdftoppm no genero imagenes para el PDF: {path}")
+    return pages
+
+
+def _pdftoppm_page_number(path: str) -> int:
+    stem = os.path.splitext(os.path.basename(path))[0]
+    try:
+        return int(stem.rsplit("-", 1)[1])
+    except (IndexError, ValueError):
+        return 0
 
 
 def _pdf_text(reader) -> str:

@@ -14,14 +14,36 @@ CREATE TABLE IF NOT EXISTS facturas (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     archivo_original TEXT NOT NULL,
     status TEXT NOT NULL,
+    tipo_doc TEXT,
     proveedor TEXT,
     rif TEXT,
     numero_factura TEXT,
+    numero_documento TEXT,
+    tipo_numero_documento TEXT,
     fecha TEXT,
+    iva_total REAL,
+    total_documento REAL,
     json_data TEXT NOT NULL,
     created_at TEXT NOT NULL
 );
 """
+
+# Columnas que la tabla `facturas` debe tener con el esquema vigente.
+REQUIRED_COLUMNS = [
+    "archivo_original",
+    "status",
+    "tipo_doc",
+    "proveedor",
+    "rif",
+    "numero_factura",
+    "numero_documento",
+    "tipo_numero_documento",
+    "fecha",
+    "iva_total",
+    "total_documento",
+    "json_data",
+    "created_at",
+]
 
 
 def _now() -> str:
@@ -37,30 +59,63 @@ def init_db(db_path: str) -> None:
         conn.commit()
 
 
+def reset_db(db_path: str) -> None:
+    """Recrea la base SQLite desde cero con el esquema vigente.
+
+    Es una operacion destructiva: elimina la base existente (datos incluidos)
+    y la vuelve a crear. No debe ejecutarse de forma automatica.
+    """
+    if os.path.exists(db_path):
+        os.remove(db_path)
+    init_db(db_path)
+
+
+def get_columns(db_path: str) -> list[str]:
+    """Devuelve las columnas de la tabla `facturas` mediante PRAGMA table_info."""
+    with sqlite3.connect(f"file:{db_path}?mode=ro", uri=True) as conn:
+        return [r[1] for r in conn.execute("PRAGMA table_info(facturas)")]
+
+
+def verify_schema(db_path: str) -> bool:
+    """True si la tabla `facturas` tiene todas las columnas del esquema vigente."""
+    return set(REQUIRED_COLUMNS).issubset(set(get_columns(db_path)))
+
+
 def save_invoice(db_path: str, archivo: str, status: str, json_data: dict) -> int:
     """Guarda una factura como una fila en SQLite y devuelve su id."""
     init_db(db_path)
 
     factura = json_data.get("factura", {})
+    tipo_doc = factura.get("tipo_doc") or ""
     proveedor = factura.get("proveedor") or ""
     rif = factura.get("rif") or ""
     numero = factura.get("numero_factura") or ""
+    numero_doc = factura.get("numero_documento") or ""
+    tipo_numero_doc = factura.get("tipo_numero_documento") or ""
     fecha = factura.get("fecha") or ""
+    iva_total = factura.get("iva_total")
+    total_documento = factura.get("total_documento")
 
     with sqlite3.connect(db_path) as conn:
         cur = conn.execute(
             """
             INSERT INTO facturas
-                (archivo_original, status, proveedor, rif, numero_factura, fecha, json_data, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                (archivo_original, status, tipo_doc, proveedor, rif, numero_factura, numero_documento,
+                 tipo_numero_documento, fecha, iva_total, total_documento, json_data, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 archivo,
                 status,
+                tipo_doc,
                 proveedor,
                 rif,
                 numero,
+                numero_doc,
+                tipo_numero_doc,
                 fecha,
+                iva_total,
+                total_documento,
                 json.dumps(json_data, ensure_ascii=False),
                 _now(),
             ),

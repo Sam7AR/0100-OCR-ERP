@@ -1,0 +1,14 @@
+{
+  "proveedor": "HIERROMUNDIAL 2.028, C.A.",
+  "rif": "J-50315524-8",
+  "numero_factura": "008648",
+  "fecha": "2026-07-23",
+  "renglones": [
+    {
+      "producto": "TUBO 1\" 1/2 X 1\" 1/2 CAL 18",
+      "cantidad": 2.0,
+      "precio_unitario": 10680.0
+    }
+  ],
+  "tipo_doc": "factura"
+}

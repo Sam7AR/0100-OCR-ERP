@@ -27,12 +27,17 @@ class LineItem(BaseModel):
 
 
 class InvoiceHeader(BaseModel):
-    """Campos de cabecera de la factura."""
+    """Campos de cabecera del documento."""
 
+    tipo_doc: FieldResult = Field(default_factory=FieldResult)
     proveedor: FieldResult = Field(default_factory=FieldResult)
     rif: FieldResult = Field(default_factory=FieldResult)
     numero_factura: FieldResult = Field(default_factory=FieldResult)
+    numero_documento: FieldResult = Field(default_factory=FieldResult)
+    tipo_numero_documento: FieldResult = Field(default_factory=FieldResult)
     fecha: FieldResult = Field(default_factory=FieldResult)
+    iva_total: FieldResult = Field(default_factory=FieldResult)
+    total_documento: FieldResult = Field(default_factory=FieldResult)
 
 
 class Diagnostics(BaseModel):
@@ -68,10 +73,20 @@ class RawLineItem(BaseModel):
 
 
 class RawInvoice(BaseModel):
-    """Salida cruda del modelo con toda la factura."""
+    """Salida cruda del modelo con todo el documento."""
 
+    tipo_doc: str = Field(default="", description="Tipo de documento: 'factura' u 'otro'")
     proveedor: str = Field(default="", description="Nombre del proveedor (emisor)")
     rif: str = Field(default="", description="RIF del proveedor")
-    numero_factura: str = Field(default="", description="Numero de factura")
+    numero_factura: str = Field(default="", description="Numero de factura (solo si es factura real)")
+    numero_documento: str = Field(
+        default="", description="Numero de nota de entrega, orden, pedido, presupuesto, etc."
+    )
+    tipo_numero_documento: str = Field(
+        default="",
+        description="Rotulo del numero de documento no factura (nota_entrega, orden, pedido, etc.)",
+    )
     fecha: str = Field(default="", description="Fecha de emision tal como aparece")
+    iva_total: str = Field(default="", description="Monto de IVA tal como aparece, si es visible")
+    total_documento: str = Field(default="", description="Total/neto final del documento, si es visible")
     renglones: list[RawLineItem] = Field(default_factory=list)

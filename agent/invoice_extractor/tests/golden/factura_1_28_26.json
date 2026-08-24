@@ -1,0 +1,19 @@
+{
+  "proveedor": "ELECTROCABLE BOLEITA C A",
+  "rif": "J-000704139",
+  "numero_factura": "046268",
+  "fecha": "2026-08-14",
+  "renglones": [
+    {
+      "producto": "CONECTOR EMT AL 3/4\" JIFU",
+      "cantidad": 150.0,
+      "precio_unitario": 339.27
+    },
+    {
+      "producto": "ANILLO EMT AL 3/4\" JIFU",
+      "cantidad": 50.0,
+      "precio_unitario": 331.56
+    }
+  ],
+  "tipo_doc": "factura"
+}

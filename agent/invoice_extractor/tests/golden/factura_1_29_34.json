@@ -1,0 +1,19 @@
+{
+  "proveedor": "VALCRO LA YAGUARA",
+  "rif": "J-30974699-8",
+  "numero_factura": "N80111",
+  "fecha": "2026-07-19",
+  "renglones": [
+    {
+      "producto": "ARCVEN ELECTRODO 3/32 6013 KG ALFA3",
+      "cantidad": 2.0,
+      "precio_unitario": 3.91
+    },
+    {
+      "producto": "ZUNCHO RECT 15 X 32 X 4",
+      "cantidad": 250.0,
+      "precio_unitario": 0.39
+    }
+  ],
+  "tipo_doc": "factura"
+}

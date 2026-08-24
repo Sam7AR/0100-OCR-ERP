@@ -10,6 +10,9 @@ from agent.invoice_extractor.models import BUYER_NAMES
 # Campos obligatorios de renglon
 REQUIRED_ROW_FIELDS = ["producto", "cantidad", "precio_unitario"]
 
+# Valores cerrados de tipo de documento
+TIPO_DOC_VALUES = {"factura", "otro"}
+
 
 def parse_number(text: str) -> float | None:
     """Normaliza un numero de una factura venezolana.
@@ -119,9 +122,12 @@ def validate_field(campo: str, value: str) -> tuple[bool, str]:
     """
     if value == "":
         return True, ""
-    if campo in ("cantidad", "precio_unitario"):
+    if campo in ("cantidad", "precio_unitario", "iva_total", "total_documento"):
         if not looks_like_number(value):
             return False, f"'{value}' no es un numero valido. Revisa el separador (p. ej. '339 27' = 339.27)."
+    elif campo == "tipo_doc":
+        if value not in TIPO_DOC_VALUES:
+            return False, f"'{value}' no es un tipo de documento valido (solo 'factura' u 'otro')."
     elif campo == "fecha":
         if parse_date(value) is None:
             return False, f"'{value}' no parece una fecha valida. Revisa el formato."

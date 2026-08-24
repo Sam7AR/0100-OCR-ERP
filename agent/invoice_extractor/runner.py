@@ -8,11 +8,11 @@ import os
 import sys
 import time
 
-from agent.invoice_extractor.batch import BatchReport, collect_files, process_invoices_batch
+from agent.invoice_extractor.batch import BatchReport, collect_images_from_directory, process_invoices_batch
 from agent.invoice_extractor.document import load_document
 from agent.invoice_extractor.extractor import extract_invoice
 from agent.invoice_extractor.schemas import InvoiceExtraction
-from agent.invoice_extractor.storage import save_result
+from agent.invoice_extractor.storage import reset_db, save_result
 
 
 def _field_str(fr) -> str:
@@ -24,12 +24,17 @@ def _field_str(fr) -> str:
 
 def _print_result(path: str, result: InvoiceExtraction) -> None:
     print("\n" + "=" * 60)
-    print(f"FACTURA: {os.path.basename(path)}")
+    print(f"DOCUMENTO: {os.path.basename(path)}")
     print("-" * 60)
-    print(f"proveedor:        {_field_str(result.header.proveedor)}")
-    print(f"rif:              {_field_str(result.header.rif)}")
-    print(f"numero_factura:   {_field_str(result.header.numero_factura)}")
-    print(f"fecha:            {_field_str(result.header.fecha)}")
+    print(f"tipo_doc:             {_field_str(result.header.tipo_doc)}")
+    print(f"proveedor:            {_field_str(result.header.proveedor)}")
+    print(f"rif:                  {_field_str(result.header.rif)}")
+    print(f"numero_factura:       {_field_str(result.header.numero_factura)}")
+    print(f"numero_documento:     {_field_str(result.header.numero_documento)}")
+    print(f"tipo_numero_documento:{_field_str(result.header.tipo_numero_documento)}")
+    print(f"fecha:                {_field_str(result.header.fecha)}")
+    print(f"iva_total:            {_field_str(result.header.iva_total)}")
+    print(f"total_documento:      {_field_str(result.header.total_documento)}")
     print(f"renglones: {len(result.renglones)}")
     for i, item in enumerate(result.renglones, 1):
         print(f"  {i}. {item.producto.value} | cant={item.cantidad.value} "
@@ -65,18 +70,7 @@ def process_file(path: str, modo: str = "single") -> InvoiceExtraction:
     return result
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Agente de extraccion de facturas")
-    parser.add_argument("paths", nargs="+", help="Archivo(s) o carpeta(s) de facturas")
-    parser.add_argument("--json", action="store_true", help="Emitir JSON en lugar de formato legible")
-    parser.add_argument("--save-sqlite", metavar="PATH", help="Guardar resultados en una base SQLite")
-    args = parser.parse_args(argv)
-
-    files = collect_files(args.paths)
-    if not files:
-        print("No se encontraron facturas para procesar.", file=sys.stderr)
-        return 1
-
+def _run_files(args: argparse.Namespace, files: list[str]) -> int:
     modo = "batch" if len(files) > 1 else "single"
     t0 = time.monotonic()
 
@@ -128,6 +122,43 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(results, ensure_ascii=False, indent=2))
     print(f"\n[RESUMEN] {len(files)} factura(s), modo={modo}, tiempo total={time.monotonic() - t0:.2f}s")
     return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Agente de extraccion de documentos desde un directorio de imagenes")
+    parser.add_argument("directorio", help="Directorio con imagenes de documentos")
+    parser.add_argument("--json", action="store_true", help="Emitir JSON en lugar de formato legible")
+    parser.add_argument("--save-sqlite", metavar="PATH", help="Guardar resultados en una base SQLite")
+    parser.add_argument(
+        "--reset-sqlite",
+        action="store_true",
+        help="Recrear la base SQLite antes de guardar (destructivo). Requiere --save-sqlite.",
+    )
+    args = parser.parse_args(argv)
+
+    if args.reset_sqlite and not args.save_sqlite:
+        print("Error: --reset-sqlite requiere --save-sqlite PATH.", file=sys.stderr)
+        return 1
+
+    directorio = args.directorio
+    if not os.path.isdir(directorio):
+        print(
+            f"Error: '{directorio}' no es un directorio. Debes entregar un directorio de imagenes.",
+            file=sys.stderr,
+        )
+        return 1
+
+    files, ignored = collect_images_from_directory(directorio)
+    print(f"[INFO] imagenes={len(files)} ignorados={ignored}")
+    if not files:
+        print("No se encontraron imagenes en el directorio.", file=sys.stderr)
+        return 0
+
+    if args.reset_sqlite:
+        reset_db(args.save_sqlite)
+        print(f"[RESET] base SQLite recreada: {args.save_sqlite}")
+
+    return _run_files(args, files)
 
 
 if __name__ == "__main__":

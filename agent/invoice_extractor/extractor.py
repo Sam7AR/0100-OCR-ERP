@@ -65,9 +65,32 @@ def assemble(raw: RawInvoice, modelo: str) -> InvoiceExtraction:
 
     # Cabecera
     header = InvoiceHeader()
+
+    # Clasificacion conservadora: factura solo si hay evidencia explicita de factura.
+    tipo_raw = raw.tipo_doc.strip().lower()
+    if "factura" in tipo_raw:
+        tipo_doc = "factura"
+    else:
+        tipo_doc = "otro"
+    header.tipo_doc = FieldResult(value=tipo_doc, found=True, valid=True)
+
     header.proveedor = _validate_header_field("proveedor", _field(raw.proveedor), errores, faltantes)
     header.rif = _validate_header_field("rif", _field(raw.rif), errores, faltantes)
-    header.numero_factura = _validate_header_field("numero_factura", _field(raw.numero_factura), errores, faltantes)
+
+    if tipo_doc == "factura":
+        header.numero_factura = _validate_header_field("numero_factura", _field(raw.numero_factura), errores, faltantes)
+        header.numero_documento = FieldResult()
+        header.tipo_numero_documento = FieldResult()
+    else:
+        header.numero_factura = FieldResult()
+        num_doc = _field(raw.numero_documento)
+        if num_doc.value:
+            num_doc = num_doc.model_copy(update={"valid": True})
+        header.numero_documento = num_doc
+        tipo_num = _field(raw.tipo_numero_documento)
+        if tipo_num.value:
+            tipo_num = tipo_num.model_copy(update={"valid": True})
+        header.tipo_numero_documento = tipo_num
 
     fecha_fr = _field(raw.fecha)
     if fecha_fr.value == "":
@@ -80,6 +103,19 @@ def assemble(raw: RawInvoice, modelo: str) -> InvoiceExtraction:
             errores.append(f"fecha: '{fecha_fr.value}' no es una fecha valida")
             fecha_fr = fecha_fr.model_copy(update={"error": "fecha no valida"})
     header.fecha = fecha_fr
+
+    for campo in ("iva_total", "total_documento"):
+        fr = _field(getattr(raw, campo))
+        if fr.value:
+            num = parse_number(fr.value)
+            fr = fr.model_copy(update={"normalized_value": num})
+            ok, msg = validate_field(campo, fr.value)
+            if ok and num is not None:
+                fr = fr.model_copy(update={"valid": True})
+            else:
+                errores.append(f"{campo}: {msg or 'no es un numero valido'}")
+                fr = fr.model_copy(update={"error": msg or "no es un numero valido"})
+        setattr(header, campo, fr)
 
     # Renglones
     renglones: list[LineItem] = []
